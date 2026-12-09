@@ -1,0 +1,283 @@
+{
+  "name": "agy-title",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "1.0.0",
+  "publisher": "chyi1649",
+  "license": "MIT",
+  "os": [
+    "win32"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Chyi1649/vscode-agy-sidebar.git"
+  },
+  "engines": {
+    "vscode": "^1.94.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:agySidebar.conversations"
+  ],
+  "main": "./extension.js",
+  "scripts": {
+    "test": "node --test test/parser-and-meta.test.js"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "agySidebar",
+          "title": "%viewContainer.title%",
+          "icon": "images/agy-dark.svg"
+        }
+      ]
+    },
+    "views": {
+      "agySidebar": [
+        {
+          "id": "agySidebar.conversations",
+          "name": "%view.conversations.name%"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "%config.title%",
+      "properties": {
+        "agyTitle.agyPath": {
+          "type": "string",
+          "default": "",
+          "description": "%config.agyPath.description%"
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "agyTitle.open",
+        "title": "%cmd.open%",
+        "icon": {
+          "light": "images/agy-light.svg",
+          "dark": "images/agy-dark.svg"
+        }
+      },
+      {
+        "command": "agyTitle.newConversation",
+        "title": "%cmd.newConversation%",
+        "category": "Antigravity",
+        "icon": "$(add)"
+      },
+      {
+        "command": "agyTitle.newConversationInProject",
+        "title": "%cmd.newConversationInProject%",
+        "category": "Antigravity",
+        "icon": "$(add)"
+      },
+      {
+        "command": "agyTitle.revealProjectInExplorer",
+        "title": "%cmd.revealProjectInExplorer%",
+        "category": "Antigravity"
+      },
+      {
+        "command": "agyTitle.searchConversations",
+        "title": "%cmd.searchConversations%",
+        "category": "Antigravity",
+        "icon": "$(search)"
+      },
+      {
+        "command": "agyTitle.clearSearch",
+        "title": "%cmd.clearSearch%",
+        "category": "Antigravity",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "agyTitle.toggleGroupByProject",
+        "title": "%cmd.toggleGroupByProject%",
+        "category": "Antigravity",
+        "icon": "$(list-tree)"
+      },
+      {
+        "command": "agyTitle.refreshConversations",
+        "title": "%cmd.refreshConversations%",
+        "category": "Antigravity",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "agyTitle.toggleShowNoise",
+        "title": "%cmd.toggleShowNoise%",
+        "category": "Antigravity",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "agyTitle.toggleShowHidden",
+        "title": "%cmd.toggleShowHidden%",
+        "category": "Antigravity",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "agyTitle.openConversation",
+        "title": "%cmd.openConversation%",
+        "category": "Antigravity"
+      },
+      {
+        "command": "agyTitle.renameConversation",
+        "title": "%cmd.renameConversation%",
+        "category": "Antigravity"
+      },
+      {
+        "command": "agyTitle.starConversation",
+        "title": "%cmd.starConversation%",
+        "category": "Antigravity",
+        "icon": "$(star-empty)"
+      },
+      {
+        "command": "agyTitle.unstarConversation",
+        "title": "%cmd.unstarConversation%",
+        "category": "Antigravity",
+        "icon": "$(star-full)"
+      },
+      {
+        "command": "agyTitle.pinConversation",
+        "title": "%cmd.pinConversation%",
+        "category": "Antigravity",
+        "icon": "$(pin)"
+      },
+      {
+        "command": "agyTitle.unpinConversation",
+        "title": "%cmd.unpinConversation%",
+        "category": "Antigravity",
+        "icon": "$(pinned)"
+      },
+      {
+        "command": "agyTitle.hideConversation",
+        "title": "%cmd.hideConversation%",
+        "category": "Antigravity"
+      },
+      {
+        "command": "agyTitle.unhideConversation",
+        "title": "%cmd.unhideConversation%",
+        "category": "Antigravity"
+      },
+      {
+        "command": "agyTitle.copyConversationId",
+        "title": "%cmd.copyConversationId%",
+        "category": "Antigravity"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "agyTitle.open",
+          "group": "navigation",
+          "order": 1
+        }
+      ],
+      "view/title": [
+        {
+          "command": "agyTitle.newConversation",
+          "when": "view == agySidebar.conversations",
+          "group": "navigation@1"
+        },
+        {
+          "command": "agyTitle.searchConversations",
+          "when": "view == agySidebar.conversations",
+          "group": "navigation@2"
+        },
+        {
+          "command": "agyTitle.clearSearch",
+          "when": "view == agySidebar.conversations && agySidebar.hasSearchFilter",
+          "group": "navigation@3"
+        },
+        {
+          "command": "agyTitle.toggleGroupByProject",
+          "when": "view == agySidebar.conversations",
+          "group": "navigation@4"
+        },
+        {
+          "command": "agyTitle.refreshConversations",
+          "when": "view == agySidebar.conversations",
+          "group": "navigation@5"
+        },
+        {
+          "command": "agyTitle.toggleShowNoise",
+          "when": "view == agySidebar.conversations",
+          "group": "1_options@1"
+        },
+        {
+          "command": "agyTitle.toggleShowHidden",
+          "when": "view == agySidebar.conversations",
+          "group": "1_options@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "agyTitle.newConversationInProject",
+          "when": "view == agySidebar.conversations && viewItem == agyGroup_project",
+          "group": "inline@1"
+        },
+        {
+          "command": "agyTitle.newConversationInProject",
+          "when": "view == agySidebar.conversations && viewItem == agyGroup_project",
+          "group": "1_project@1"
+        },
+        {
+          "command": "agyTitle.revealProjectInExplorer",
+          "when": "view == agySidebar.conversations && viewItem == agyGroup_project",
+          "group": "1_project@2"
+        },
+        {
+          "command": "agyTitle.starConversation",
+          "when": "view == agySidebar.conversations && viewItem =~ /_unstarred_/",
+          "group": "inline@1"
+        },
+        {
+          "command": "agyTitle.unstarConversation",
+          "when": "view == agySidebar.conversations && viewItem =~ /_starred_/",
+          "group": "inline@1"
+        },
+        {
+          "command": "agyTitle.renameConversation",
+          "when": "view == agySidebar.conversations && viewItem =~ /^agyConv_/",
+          "group": "1_edit@1"
+        },
+        {
+          "command": "agyTitle.starConversation",
+          "when": "view == agySidebar.conversations && viewItem =~ /_unstarred_/",
+          "group": "2_state@1"
+        },
+        {
+          "command": "agyTitle.unstarConversation",
+          "when": "view == agySidebar.conversations && viewItem =~ /_starred_/",
+          "group": "2_state@1"
+        },
+        {
+          "command": "agyTitle.pinConversation",
+          "when": "view == agySidebar.conversations && viewItem =~ /^agyConv_unpinned_/",
+          "group": "2_state@2"
+        },
+        {
+          "command": "agyTitle.unpinConversation",
+          "when": "view == agySidebar.conversations && viewItem =~ /^agyConv_pinned_/",
+          "group": "2_state@2"
+        },
+        {
+          "command": "agyTitle.hideConversation",
+          "when": "view == agySidebar.conversations && viewItem =~ /_visible$/",
+          "group": "2_state@3"
+        },
+        {
+          "command": "agyTitle.unhideConversation",
+          "when": "view == agySidebar.conversations && viewItem =~ /_hidden$/",
+          "group": "2_state@3"
+        },
+        {
+          "command": "agyTitle.copyConversationId",
+          "when": "view == agySidebar.conversations && viewItem =~ /^agyConv_/",
+          "group": "3_copy@1"
+        }
+      ]
+    }
+  }
+}
