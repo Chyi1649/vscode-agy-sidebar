@@ -26,7 +26,10 @@ A lightweight, **zero-dependency, 100% local** VS Code extension for **Windows 1
     - **Pin**: Pins a conversation to the top of its own project folder.
   - **Automatic Noise Filter**: Hides internal subagent sessions (`nesting_depth > 0`) and empty `(untitled)` sessions (`step_count == 0`) by default; toggle anytime via the `...` view menu.
   - **Smart Single-Click Resume**: Clicking any conversation opens or focuses `agy --resume <id>` directly in the VS Code editor area (`TerminalLocation.Editor`), automatically setting `cwd` to that conversation's project folder and never duplicating tabs for the same conversation.
-  - **Custom Alias / Hide / Copy ID / Preview Tooltip**: Saves local UI metadata atomically to `~/.gemini/agy-sidebar-meta.json` without modifying AGY's own database. Hovering shows first-prompt preview, step count, and full path.
+  - **Active & Open Session Tracking**: Highlights the currently focused AGY terminal (`● Active`) and background open tabs (`Open`), with an inline **Close Terminal** button and a toolbar **Locate Active Conversation** button.
+  - **Project Folder Controls**: Right-click any project folder to **Pin Project**, **Hide / Unhide Project**, **Open in New Window**, or **Reveal in Explorer**; remembers each project's collapsed/expanded state across reloads.
+  - **Focus & Sorting Tools**: One-click **Current Project Only** toolbar filter, **Sort by Recent / Largest Size** toggle (great for finding huge sessions to `/compact`), and Command Palette **Quick Switch Conversation** (`agyTitle.quickSwitch`).
+  - **Custom Alias / Hide / Copy ID / Copy Resume Command / Preview Tooltip**: Saves local UI metadata atomically to `~/.gemini/agy-sidebar-meta.json` without modifying AGY's own database. Hovering shows first-prompt preview, step count, and full path.
   - **Flicker-Free Auto-Refresh**: Watches `conversation_summaries.db` and `conversation_summaries.db-wal` (ignoring `-shm` to prevent multi-window refresh loops), debounced at 1200ms with visibility gating and SQLite cache retention.
 - **Editor Title Bar Button**: One-click icon in the editor title bar to open or focus an Antigravity terminal tab.
 - **Bilingual UI (i18n)**: Defaults to English and automatically switches to Simplified Chinese when VS Code's display language is Chinese.

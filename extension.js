@@ -7,7 +7,11 @@ const vscode = require("vscode");
 
 const { resolveAgyPath, listConversations } = require("./lib/agyCli");
 const { readConversationExtras } = require("./lib/localMetaReader");
-const { loadMeta, updateConversationMeta } = require("./lib/metaStore");
+const {
+  loadMeta,
+  updateConversationMeta,
+  updateProjectMeta,
+} = require("./lib/metaStore");
 const { getStrings } = require("./lib/i18n");
 const {
   openOrFocusAgy,
@@ -43,10 +47,10 @@ function extractGroup(arg) {
   if (!arg) {
     return null;
   }
-  if (arg.group && arg.group.workspacePath) {
+  if (arg.group && arg.group.key) {
     return arg.group;
   }
-  if (arg.workspacePath && arg.kind === "project") {
+  if (arg.key && arg.kind) {
     return arg;
   }
   return null;
@@ -120,6 +124,11 @@ function activate(context) {
   });
   provider.attachTreeView(treeView);
 
+  const syncTerminalState = () => {
+    provider.setTerminalState(terminalManager.getTerminalState());
+  };
+  syncTerminalState();
+
   const setSearchContext = (query) => {
     vscode.commands.executeCommand(
       "setContext",
@@ -143,6 +152,42 @@ function activate(context) {
       dirtyWhileHidden = false;
       provider.refresh();
     }
+  });
+
+  // Persist user's manual expand/collapse preference per project group
+  const persistCollapseState = (element, collapsed) => {
+    if (provider.getSearchQuery()) {
+      return;
+    }
+    const group = extractGroup(element);
+    if (!group || !group.key) {
+      return;
+    }
+    try {
+      updateProjectMeta(group.key, { collapsed });
+    } catch {
+      // ignore non-critical UI preference write errors
+    }
+  };
+
+  const collapseWatcher = treeView.onDidCollapseElement((event) => {
+    persistCollapseState(event.element, true);
+  });
+
+  const expandWatcher = treeView.onDidExpandElement((event) => {
+    persistCollapseState(event.element, false);
+  });
+
+  const activeTerminalWatcher = vscode.window.onDidChangeActiveTerminal(() => {
+    syncTerminalState();
+  });
+
+  const openTerminalWatcher = vscode.window.onDidOpenTerminal(() => {
+    syncTerminalState();
+  });
+
+  const closeTerminalWatcher = vscode.window.onDidCloseTerminal(() => {
+    syncTerminalState();
   });
 
   const configWatcher = vscode.workspace.onDidChangeConfiguration((event) => {
@@ -170,12 +215,32 @@ function activate(context) {
     }
   };
 
+  const applyProjectMetaUpdate = (arg, patch) => {
+    const group = extractGroup(arg);
+    if (!group || !group.key) {
+      return;
+    }
+    try {
+      updateProjectMeta(group.key, patch);
+      provider.reloadMetaOnly();
+    } catch (err) {
+      vscode.window.showErrorMessage(
+        t.errSaveMeta(err && err.message ? err.message : String(err))
+      );
+    }
+  };
+
   context.subscriptions.push(
     terminalManager,
     provider,
     treeView,
     dbWatcher,
     visibilityWatcher,
+    collapseWatcher,
+    expandWatcher,
+    activeTerminalWatcher,
+    openTerminalWatcher,
+    closeTerminalWatcher,
     configWatcher,
     workspaceWatcher,
 
@@ -190,6 +255,22 @@ function activate(context) {
       }
       const agyPath = resolveAgyPath(getConfiguredAgyPath());
       terminalManager.openOrFocusConversation(conv, agyPath);
+      syncTerminalState();
+    }),
+
+    vscode.commands.registerCommand("agyTitle.closeConversationTerminal", (arg) => {
+      const conv = extractConversation(arg);
+      if (!conv) {
+        return;
+      }
+      const closed = terminalManager.closeConversationTerminal(conv.id);
+      syncTerminalState();
+      if (closed) {
+        vscode.window.setStatusBarMessage(
+          t.statusClosedTerminal(conv.displayTitle || conv.title),
+          2500
+        );
+      }
     }),
 
     vscode.commands.registerCommand("agyTitle.newConversation", () => {
@@ -201,6 +282,22 @@ function activate(context) {
       const group = extractGroup(arg);
       const agyPath = resolveAgyPath(getConfiguredAgyPath());
       terminalManager.openNewConversation(agyPath, group ? group.workspacePath : "");
+    }),
+
+    vscode.commands.registerCommand("agyTitle.openProjectInNewWindow", async (arg) => {
+      const group = extractGroup(arg);
+      if (!group || !group.workspacePath) {
+        return;
+      }
+      if (!fs.existsSync(group.workspacePath)) {
+        vscode.window.showWarningMessage(t.warnDirMissing(group.workspacePath));
+        return;
+      }
+      await vscode.commands.executeCommand(
+        "vscode.openFolder",
+        vscode.Uri.file(group.workspacePath),
+        { forceNewWindow: true }
+      );
     }),
 
     vscode.commands.registerCommand("agyTitle.revealProjectInExplorer", async (arg) => {
@@ -218,15 +315,91 @@ function activate(context) {
       );
     }),
 
+    vscode.commands.registerCommand("agyTitle.pinProject", (arg) => {
+      applyProjectMetaUpdate(arg, { pinned: true });
+    }),
+
+    vscode.commands.registerCommand("agyTitle.unpinProject", (arg) => {
+      applyProjectMetaUpdate(arg, { pinned: false });
+    }),
+
+    vscode.commands.registerCommand("agyTitle.hideProject", (arg) => {
+      applyProjectMetaUpdate(arg, { hidden: true });
+    }),
+
+    vscode.commands.registerCommand("agyTitle.unhideProject", (arg) => {
+      applyProjectMetaUpdate(arg, { hidden: false });
+    }),
+
+    vscode.commands.registerCommand("agyTitle.revealActiveConversation", async () => {
+      syncTerminalState();
+      const activeId = provider.getActiveConversationId();
+      if (!activeId) {
+        vscode.window.setStatusBarMessage(t.statusNoActiveSession, 2500);
+        return;
+      }
+      const item = provider.findTreeItemForConversation(activeId);
+      if (!item) {
+        vscode.window.setStatusBarMessage(t.statusNoActiveSession, 2500);
+        return;
+      }
+      await treeView.reveal(item, { select: true, focus: true, expand: true });
+    }),
+
+    vscode.commands.registerCommand("agyTitle.quickSwitch", async () => {
+      const visible = provider.getVisibleConversations();
+      if (visible.length === 0) {
+        vscode.window.showInformationMessage(t.quickSwitchEmpty);
+        return;
+      }
+      const activeId = provider.getActiveConversationId();
+      const picks = visible.map((conv) => ({
+        label: `${conv.id === activeId ? "$(terminal) " : ""}${conv.displayTitle}`,
+        description: [conv.workspaceName, conv.modified, conv.size]
+          .filter(Boolean)
+          .join(" · "),
+        detail: conv.id,
+        conversation: conv,
+      }));
+      const selected = await vscode.window.showQuickPick(picks, {
+        placeHolder: t.quickSwitchPlaceholder,
+        matchOnDescription: true,
+        matchOnDetail: true,
+      });
+      if (!selected) {
+        return;
+      }
+      const agyPath = resolveAgyPath(getConfiguredAgyPath());
+      terminalManager.openOrFocusConversation(selected.conversation, agyPath);
+      syncTerminalState();
+    }),
+
     vscode.commands.registerCommand("agyTitle.refreshConversations", async () => {
       dirtyWhileHidden = false;
+      syncTerminalState();
       await provider.refresh({ force: true });
+    }),
+
+    vscode.commands.registerCommand("agyTitle.toggleCurrentProjectOnly", () => {
+      const currentOnly = provider.toggleCurrentProjectOnly();
+      vscode.window.setStatusBarMessage(
+        currentOnly ? t.statusCurrentOnlyOn : t.statusCurrentOnlyOff,
+        2500
+      );
     }),
 
     vscode.commands.registerCommand("agyTitle.toggleGroupByProject", () => {
       const grouped = provider.toggleGroupByProject();
       vscode.window.setStatusBarMessage(
         grouped ? t.statusGrouped : t.statusFlat,
+        2500
+      );
+    }),
+
+    vscode.commands.registerCommand("agyTitle.toggleSortBy", () => {
+      const sortBy = provider.toggleSortBy();
+      vscode.window.setStatusBarMessage(
+        sortBy === "size" ? t.statusSortSize : t.statusSortTime,
         2500
       );
     }),
@@ -312,6 +485,16 @@ function activate(context) {
       }
       await vscode.env.clipboard.writeText(conv.id);
       vscode.window.setStatusBarMessage(t.statusCopiedId(conv.id), 2500);
+    }),
+
+    vscode.commands.registerCommand("agyTitle.copyResumeCommand", async (arg) => {
+      const conv = extractConversation(arg);
+      if (!conv) {
+        return;
+      }
+      const cmd = `agy --resume ${conv.id}`;
+      await vscode.env.clipboard.writeText(cmd);
+      vscode.window.setStatusBarMessage(t.statusCopiedCmd(cmd), 2500);
     })
   );
 

@@ -6,7 +6,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { describe, it } = require("node:test");
 
-const { parseConversationsOutput } = require("../lib/agyCli");
+const { parseConversationsOutput, parseSizeBytes } = require("../lib/agyCli");
 const {
   normalizeWorkspacePath,
   parseFirstWorkspaceUri,
@@ -19,6 +19,8 @@ const {
   saveMeta,
   updateConversationMeta,
   getConversationMeta,
+  updateProjectMeta,
+  getProjectMeta,
 } = require("../lib/metaStore");
 const {
   buildVisibleConversations,
@@ -85,7 +87,11 @@ describe("metaStore local JSON persistence", () => {
     const metaFile = path.join(tmpDir, "agy-sidebar-meta.json");
 
     try {
-      assert.deepEqual(loadMeta(metaFile), { version: 1, conversations: {} });
+      assert.deepEqual(loadMeta(metaFile), {
+        version: 1,
+        conversations: {},
+        projects: {},
+      });
 
       const id = "00000002-0000-4000-8000-000000000002";
       updateConversationMeta(
@@ -112,7 +118,11 @@ describe("metaStore local JSON persistence", () => {
 
       // Corrupted JSON recovers cleanly
       fs.writeFileSync(metaFile, "{ broken json", "utf8");
-      assert.deepEqual(loadMeta(metaFile), { version: 1, conversations: {} });
+      assert.deepEqual(loadMeta(metaFile), {
+        version: 1,
+        conversations: {},
+        projects: {},
+      });
 
       // Direct saveMeta round-trip
       saveMeta(
@@ -386,6 +396,186 @@ describe("proxy env inheritance (proxy machine vs transparent gateway machine)",
         NO_PROXY: "localhost,127.0.0.1",
       });
 
+      mgr.dispose();
+    } finally {
+      Module._load = origLoad;
+      delete require.cache[tmPath];
+    }
+  });
+});
+
+describe("v1.1.0 project controls, size sorting, and active terminal state", () => {
+  it("parses size strings into bytes and sorts by size when requested", () => {
+    assert.equal(parseSizeBytes("512 B"), 512);
+    assert.equal(parseSizeBytes("2.0 KB"), 2048);
+    assert.equal(parseSizeBytes("1.5 MB"), Math.round(1.5 * 1024 * 1024));
+    assert.equal(parseSizeBytes("1.0 GB"), 1024 * 1024 * 1024);
+
+    const rows = parseConversationsOutput(
+      [
+        "00000001-0000-4000-8000-000000000001  500.0 KB  2026-12-09 01:00  idle  small-new",
+        "00000002-0000-4000-8000-000000000002  25.0 MB   2026-11-01 01:00  idle  big-old",
+      ].join("\n")
+    );
+    const bySize = buildVisibleConversations(
+      rows,
+      { version: 1, conversations: {}, projects: {} },
+      new Map(),
+      { sortBy: "size" }
+    );
+    assert.equal(bySize[0].title, "big-old");
+    assert.equal(bySize[1].title, "small-new");
+  });
+
+  it("persists project pin, hide, and collapsed state and filters hidden projects", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "agy-proj-meta-"));
+    const metaFile = path.join(tmpDir, "agy-sidebar-meta.json");
+    try {
+      const keyA = getWorkspaceKey("D:\\projects\\demo-web");
+      const keyB = getWorkspaceKey("D:\\projects\\ml-pipeline");
+      updateProjectMeta(keyA, { pinned: true, collapsed: true }, metaFile);
+      updateProjectMeta(keyB, { hidden: true }, metaFile);
+
+      const meta = loadMeta(metaFile);
+      assert.deepEqual(getProjectMeta(meta, keyA), {
+        pinned: true,
+        hidden: false,
+        collapsed: true,
+      });
+      assert.deepEqual(getProjectMeta(meta, keyB), {
+        pinned: false,
+        hidden: true,
+        collapsed: null,
+      });
+
+      const convs = [
+        {
+          id: "11110000-0000-4000-8000-000000000001",
+          title: "Web task",
+          modified: "2026-12-08 01:00",
+          modifiedMs: Date.parse("2026-12-08T01:00"),
+          size: "1.0 MB",
+          sizeBytes: 1024 * 1024,
+          status: "idle",
+        },
+        {
+          id: "22220000-0000-4000-8000-000000000002",
+          title: "ML task",
+          modified: "2026-12-09 01:00",
+          modifiedMs: Date.parse("2026-12-09T01:00"),
+          size: "2.0 MB",
+          sizeBytes: 2 * 1024 * 1024,
+          status: "idle",
+        },
+      ];
+      const extras = new Map([
+        [
+          "11110000-0000-4000-8000-000000000001",
+          {
+            workspacePath: "D:\\projects\\demo-web",
+            workspaceName: "demo-web",
+            workspaceKey: keyA,
+            stepCount: 5,
+            isSubagent: false,
+          },
+        ],
+        [
+          "22220000-0000-4000-8000-000000000002",
+          {
+            workspacePath: "D:\\projects\\ml-pipeline",
+            workspaceName: "ml-pipeline",
+            workspaceKey: keyB,
+            stepCount: 5,
+            isSubagent: false,
+          },
+        ],
+      ]);
+
+      // Hidden project B is filtered out by default
+      const visible = buildVisibleConversations(convs, meta, extras);
+      assert.equal(visible.length, 1);
+      assert.equal(visible[0].workspaceName, "demo-web");
+
+      // showHidden reveals project B, and pinned project A sorts above B
+      const withHidden = buildVisibleConversations(convs, meta, extras, {
+        showHidden: true,
+      });
+      const groups = buildGroupedTree(withHidden, { meta });
+      assert.equal(groups[0].key, keyA);
+      assert.equal(groups[0].collapsed, true);
+      assert.equal(groups[1].key, keyB);
+      assert.equal(groups[1].projectHidden, true);
+
+      // currentProjectOnly keeps only active workspace
+      const currentOnly = buildVisibleConversations(convs, meta, extras, {
+        showHidden: true,
+        currentProjectOnly: true,
+        activeWorkspaceKeys: new Set([keyB]),
+      });
+      assert.equal(currentOnly.length, 1);
+      assert.equal(currentOnly[0].workspaceName, "ml-pipeline");
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("tracks activeConversationId, openConversationIds, and closes conversation terminals", () => {
+    const Module = require("node:module");
+    const origLoad = Module._load;
+    let disposedCount = 0;
+
+    const term1 = {
+      creationOptions: { shellArgs: ["--resume", "11110000-0000-4000-8000-000000000001"] },
+      exitStatus: undefined,
+      dispose() {
+        disposedCount += 1;
+        this.exitStatus = { code: 0 };
+      },
+    };
+    const term2 = {
+      creationOptions: { shellArgs: ["--resume=22220000-0000-4000-8000-000000000002"] },
+      exitStatus: undefined,
+      dispose() {
+        disposedCount += 1;
+        this.exitStatus = { code: 0 };
+      },
+    };
+
+    const mockVscode = {
+      TerminalLocation: { Editor: 2 },
+      workspace: {
+        workspaceFolders: [],
+        getConfiguration: () => ({ inspect: () => ({ globalValue: {} }) }),
+      },
+      window: {
+        terminals: [term1, term2],
+        activeTerminal: term2,
+        onDidCloseTerminal: () => ({ dispose() {} }),
+      },
+      commands: { executeCommand: async () => {} },
+    };
+
+    const tmPath = require.resolve("../lib/terminalManager");
+    delete require.cache[tmPath];
+    Module._load = function (request) {
+      if (request === "vscode") {
+        return mockVscode;
+      }
+      return origLoad.apply(this, arguments);
+    };
+
+    try {
+      const { ConversationTerminalManager } = require("../lib/terminalManager");
+      const mgr = new ConversationTerminalManager();
+      const state = mgr.getTerminalState();
+      assert.equal(state.activeConversationId, "22220000-0000-4000-8000-000000000002");
+      assert.equal(state.openConversationIds.size, 2);
+
+      assert.equal(
+        mgr.closeConversationTerminal("11110000-0000-4000-8000-000000000001"),
+        true
+      );
+      assert.equal(disposedCount, 1);
       mgr.dispose();
     } finally {
       Module._load = origLoad;

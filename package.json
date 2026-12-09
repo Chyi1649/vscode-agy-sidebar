@@ -2,7 +2,7 @@
   "name": "agy-title",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "chyi1649",
   "license": "MIT",
   "os": [
@@ -76,8 +76,33 @@
         "icon": "$(add)"
       },
       {
+        "command": "agyTitle.openProjectInNewWindow",
+        "title": "%cmd.openProjectInNewWindow%",
+        "category": "Antigravity"
+      },
+      {
         "command": "agyTitle.revealProjectInExplorer",
         "title": "%cmd.revealProjectInExplorer%",
+        "category": "Antigravity"
+      },
+      {
+        "command": "agyTitle.pinProject",
+        "title": "%cmd.pinProject%",
+        "category": "Antigravity"
+      },
+      {
+        "command": "agyTitle.unpinProject",
+        "title": "%cmd.unpinProject%",
+        "category": "Antigravity"
+      },
+      {
+        "command": "agyTitle.hideProject",
+        "title": "%cmd.hideProject%",
+        "category": "Antigravity"
+      },
+      {
+        "command": "agyTitle.unhideProject",
+        "title": "%cmd.unhideProject%",
         "category": "Antigravity"
       },
       {
@@ -93,10 +118,28 @@
         "icon": "$(clear-all)"
       },
       {
+        "command": "agyTitle.revealActiveConversation",
+        "title": "%cmd.revealActiveConversation%",
+        "category": "Antigravity",
+        "icon": "$(target)"
+      },
+      {
+        "command": "agyTitle.toggleCurrentProjectOnly",
+        "title": "%cmd.toggleCurrentProjectOnly%",
+        "category": "Antigravity",
+        "icon": "$(folder-active)"
+      },
+      {
         "command": "agyTitle.toggleGroupByProject",
         "title": "%cmd.toggleGroupByProject%",
         "category": "Antigravity",
         "icon": "$(list-tree)"
+      },
+      {
+        "command": "agyTitle.toggleSortBy",
+        "title": "%cmd.toggleSortBy%",
+        "category": "Antigravity",
+        "icon": "$(arrow-swap)"
       },
       {
         "command": "agyTitle.refreshConversations",
@@ -117,9 +160,20 @@
         "icon": "$(eye)"
       },
       {
+        "command": "agyTitle.quickSwitch",
+        "title": "%cmd.quickSwitch%",
+        "category": "Antigravity"
+      },
+      {
         "command": "agyTitle.openConversation",
         "title": "%cmd.openConversation%",
         "category": "Antigravity"
+      },
+      {
+        "command": "agyTitle.closeConversationTerminal",
+        "title": "%cmd.closeConversationTerminal%",
+        "category": "Antigravity",
+        "icon": "$(close)"
       },
       {
         "command": "agyTitle.renameConversation",
@@ -164,6 +218,11 @@
         "command": "agyTitle.copyConversationId",
         "title": "%cmd.copyConversationId%",
         "category": "Antigravity"
+      },
+      {
+        "command": "agyTitle.copyResumeCommand",
+        "title": "%cmd.copyResumeCommand%",
+        "category": "Antigravity"
       }
     ],
     "menus": {
@@ -191,51 +250,96 @@
           "group": "navigation@3"
         },
         {
-          "command": "agyTitle.toggleGroupByProject",
+          "command": "agyTitle.revealActiveConversation",
           "when": "view == agySidebar.conversations",
           "group": "navigation@4"
         },
         {
-          "command": "agyTitle.refreshConversations",
+          "command": "agyTitle.toggleCurrentProjectOnly",
           "when": "view == agySidebar.conversations",
           "group": "navigation@5"
         },
         {
-          "command": "agyTitle.toggleShowNoise",
+          "command": "agyTitle.toggleGroupByProject",
+          "when": "view == agySidebar.conversations",
+          "group": "navigation@6"
+        },
+        {
+          "command": "agyTitle.refreshConversations",
+          "when": "view == agySidebar.conversations",
+          "group": "navigation@7"
+        },
+        {
+          "command": "agyTitle.toggleSortBy",
           "when": "view == agySidebar.conversations",
           "group": "1_options@1"
         },
         {
-          "command": "agyTitle.toggleShowHidden",
+          "command": "agyTitle.toggleShowNoise",
           "when": "view == agySidebar.conversations",
           "group": "1_options@2"
+        },
+        {
+          "command": "agyTitle.toggleShowHidden",
+          "when": "view == agySidebar.conversations",
+          "group": "1_options@3"
         }
       ],
       "view/item/context": [
         {
           "command": "agyTitle.newConversationInProject",
-          "when": "view == agySidebar.conversations && viewItem == agyGroup_project",
+          "when": "view == agySidebar.conversations && viewItem =~ /^agyGroup_project_/",
           "group": "inline@1"
         },
         {
           "command": "agyTitle.newConversationInProject",
-          "when": "view == agySidebar.conversations && viewItem == agyGroup_project",
+          "when": "view == agySidebar.conversations && viewItem =~ /^agyGroup_project_/",
           "group": "1_project@1"
         },
         {
-          "command": "agyTitle.revealProjectInExplorer",
-          "when": "view == agySidebar.conversations && viewItem == agyGroup_project",
+          "command": "agyTitle.openProjectInNewWindow",
+          "when": "view == agySidebar.conversations && viewItem =~ /^agyGroup_project_/",
           "group": "1_project@2"
+        },
+        {
+          "command": "agyTitle.revealProjectInExplorer",
+          "when": "view == agySidebar.conversations && viewItem =~ /^agyGroup_project_/",
+          "group": "1_project@3"
+        },
+        {
+          "command": "agyTitle.pinProject",
+          "when": "view == agySidebar.conversations && viewItem =~ /^agyGroup_project_unpinned_/",
+          "group": "2_state@1"
+        },
+        {
+          "command": "agyTitle.unpinProject",
+          "when": "view == agySidebar.conversations && viewItem =~ /^agyGroup_project_pinned_/",
+          "group": "2_state@1"
+        },
+        {
+          "command": "agyTitle.hideProject",
+          "when": "view == agySidebar.conversations && viewItem =~ /^agyGroup_project_.*_visible$/",
+          "group": "2_state@2"
+        },
+        {
+          "command": "agyTitle.unhideProject",
+          "when": "view == agySidebar.conversations && viewItem =~ /^agyGroup_project_.*_hidden$/",
+          "group": "2_state@2"
+        },
+        {
+          "command": "agyTitle.closeConversationTerminal",
+          "when": "view == agySidebar.conversations && viewItem =~ /^agyConv_.*_open$/",
+          "group": "inline@1"
         },
         {
           "command": "agyTitle.starConversation",
           "when": "view == agySidebar.conversations && viewItem =~ /_unstarred_/",
-          "group": "inline@1"
+          "group": "inline@2"
         },
         {
           "command": "agyTitle.unstarConversation",
           "when": "view == agySidebar.conversations && viewItem =~ /_starred_/",
-          "group": "inline@1"
+          "group": "inline@2"
         },
         {
           "command": "agyTitle.renameConversation",
@@ -264,18 +368,28 @@
         },
         {
           "command": "agyTitle.hideConversation",
-          "when": "view == agySidebar.conversations && viewItem =~ /_visible$/",
+          "when": "view == agySidebar.conversations && viewItem =~ /_visible_/",
           "group": "2_state@3"
         },
         {
           "command": "agyTitle.unhideConversation",
-          "when": "view == agySidebar.conversations && viewItem =~ /_hidden$/",
+          "when": "view == agySidebar.conversations && viewItem =~ /_hidden_/",
           "group": "2_state@3"
+        },
+        {
+          "command": "agyTitle.closeConversationTerminal",
+          "when": "view == agySidebar.conversations && viewItem =~ /^agyConv_.*_open$/",
+          "group": "2_state@4"
         },
         {
           "command": "agyTitle.copyConversationId",
           "when": "view == agySidebar.conversations && viewItem =~ /^agyConv_/",
           "group": "3_copy@1"
+        },
+        {
+          "command": "agyTitle.copyResumeCommand",
+          "when": "view == agySidebar.conversations && viewItem =~ /^agyConv_/",
+          "group": "3_copy@2"
         }
       ]
     }
