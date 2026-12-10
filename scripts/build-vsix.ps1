@@ -40,7 +40,8 @@ try {
   </Assets>
 </PackageManifest>
 "@
-    Set-Content -Path (Join-Path $stage "extension.vsixmanifest") -Value $manifest -Encoding UTF8
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText((Join-Path $stage "extension.vsixmanifest"), $manifest, $utf8NoBom)
 
     $contentTypes = @'
 <?xml version="1.0" encoding="utf-8"?>
@@ -53,7 +54,7 @@ try {
   <Default Extension=".svg" ContentType="image/svg+xml"/>
 </Types>
 '@
-    Set-Content -Path (Join-Path $stage "[Content_Types].xml") -Value $contentTypes -Encoding UTF8
+    [System.IO.File]::WriteAllText((Join-Path $stage "[Content_Types].xml"), $contentTypes, $utf8NoBom)
 
     $tmpZip = Join-Path $env:TEMP "$($pkg.name)-$($pkg.version).zip"
     if (Test-Path $tmpZip) { Remove-Item $tmpZip -Force }
