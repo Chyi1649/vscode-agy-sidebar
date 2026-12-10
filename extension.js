@@ -5,11 +5,16 @@ const os = require("os");
 const path = require("path");
 const vscode = require("vscode");
 
-const { resolveAgyPath, listConversations } = require("./lib/agyCli");
+const {
+  resolveAgyPath,
+  listConversations,
+  deleteConversation,
+} = require("./lib/agyCli");
 const { readConversationExtras } = require("./lib/localMetaReader");
 const {
   loadMeta,
   updateConversationMeta,
+  removeConversationMeta,
   updateProjectMeta,
 } = require("./lib/metaStore");
 const { getStrings } = require("./lib/i18n");
@@ -495,6 +500,39 @@ function activate(context) {
       const cmd = `agy --resume ${conv.id}`;
       await vscode.env.clipboard.writeText(cmd);
       vscode.window.setStatusBarMessage(t.statusCopiedCmd(cmd), 2500);
+    }),
+
+    vscode.commands.registerCommand("agyTitle.deleteConversation", async (arg) => {
+      const conv = extractConversation(arg);
+      if (!conv) {
+        return;
+      }
+      const title = conv.displayTitle || conv.title || conv.id;
+      const choice = await vscode.window.showWarningMessage(
+        t.deleteConfirmTitle(title),
+        { modal: true, detail: t.deleteConfirmDetail(conv) },
+        t.deleteConfirmButton
+      );
+      if (choice !== t.deleteConfirmButton) {
+        return;
+      }
+      try {
+        terminalManager.closeConversationTerminal(conv.id);
+        syncTerminalState();
+        const agyPath = resolveAgyPath(getConfiguredAgyPath());
+        await deleteConversation(conv.id, { agyPath });
+        try {
+          removeConversationMeta(conv.id);
+        } catch {
+          // ignore local meta cleanup errors
+        }
+        await provider.refresh({ force: true });
+        vscode.window.setStatusBarMessage(t.statusDeleted(title), 3000);
+      } catch (err) {
+        vscode.window.showErrorMessage(
+          t.errDeleteFailed(err && err.message ? err.message : String(err))
+        );
+      }
     })
   );
 

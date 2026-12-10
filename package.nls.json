@@ -34,5 +34,6 @@
   "cmd.hideConversation": "Hide Conversation",
   "cmd.unhideConversation": "Unhide Conversation",
   "cmd.copyConversationId": "Copy Conversation ID",
-  "cmd.copyResumeCommand": "Copy Resume Command"
+  "cmd.copyResumeCommand": "Copy Resume Command",
+  "cmd.deleteConversation": "Delete Conversation..."
 }

@@ -29,7 +29,7 @@ A lightweight, **zero-dependency, 100% local** VS Code extension for **Windows, 
   - **Active & Open Session Tracking**: Highlights the currently focused AGY terminal (`● Active`) and background open tabs (`Open`), with an inline **Close Terminal** button and a toolbar **Locate Active Conversation** button.
   - **Project Folder Controls**: Right-click any project folder to **Pin Project**, **Hide / Unhide Project**, **Open in New Window**, or **Reveal in Explorer**; remembers each project's collapsed/expanded state across reloads.
   - **Focus & Sorting Tools**: One-click **Current Project Only** toolbar filter, **Sort by Recent / Largest Size** toggle (great for finding huge sessions to `/compact`), and Command Palette **Quick Switch Conversation** (`agyTitle.quickSwitch`).
-  - **Custom Alias / Hide / Copy ID / Copy Resume Command / Preview Tooltip**: Saves local UI metadata atomically to `~/.gemini/agy-sidebar-meta.json` without modifying AGY's own database. Hovering shows first-prompt preview, step count, and full path.
+  - **Custom Alias / Hide / Delete / Copy ID / Copy Resume Command / Preview Tooltip**: Saves local UI metadata atomically to `~/.gemini/agy-sidebar-meta.json` without modifying AGY's own database. Right-click **Delete Conversation...** safely invokes official `agy conversations clean --yes <id>` after modal confirmation. Hovering shows first-prompt preview, step count, and full path.
   - **Flicker-Free Auto-Refresh**: Watches `conversation_summaries.db` and `conversation_summaries.db-wal` (ignoring `-shm` to prevent multi-window refresh loops), debounced at 1200ms with visibility gating and SQLite cache retention.
 - **Editor Title Bar Button**: One-click icon in the editor title bar to open or focus an Antigravity terminal tab.
 - **Bilingual UI (i18n)**: Defaults to English and automatically switches to Simplified Chinese when VS Code's display language is Chinese.
@@ -51,7 +51,7 @@ A lightweight, **zero-dependency, 100% local** VS Code extension for **Windows, 
 Download the latest `agy-title-x.x.x.vsix` from [Releases](https://github.com/Chyi1649/vscode-agy-sidebar/releases) and run:
 
 ```bash
-code --install-extension ./agy-title-1.2.0.vsix --force
+code --install-extension ./agy-title-1.2.1.vsix --force
 ```
 
 Then press `Ctrl+Shift+P` (or `Cmd+Shift+P` on macOS) in VS Code and run **`Developer: Reload Window`**.

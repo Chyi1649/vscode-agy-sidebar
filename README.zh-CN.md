@@ -29,7 +29,7 @@
   - **当前会话高亮与已打开状态**：实时标记当前正在聚焦的 AGY 终端（`● 当前`）及后台已打开标签（`已打开`），支持悬停一键关闭终端与工具栏**定位当前对话**。
   - **项目文件夹管理**：右键项目文件夹支持**置顶项目**、**隐藏/取消隐藏项目**、**在新窗口打开项目**、**在资源管理器中显示**，并自动记住每个项目的折叠/展开状态。
   - **专注模式与排序切换**：工具栏支持一键**只看当前项目**，`...` 菜单支持切换**按时间 / 按体积大小**排序，同时在命令面板注册了**快速切换对话**（`agyTitle.quickSwitch`，可按需自绑快捷键）。
-  - **自定义别名 / 隐藏 / 复制 ID / 复制恢复命令 / 摘要预览**：扩展状态原子保存在 `~/.gemini/agy-sidebar-meta.json`，绝不修改 AGY 自身数据库；悬停可预览首条消息摘要、步数与完整项目路径。
+  - **自定义别名 / 隐藏 / 删除 / 复制 ID / 复制恢复命令 / 摘要预览**：扩展状态原子保存在 `~/.gemini/agy-sidebar-meta.json`，绝不修改 AGY 自身数据库；右键**删除对话...**经弹窗二次确认后调用官方 `agy conversations clean --yes <id>` 安全删除并清理残留元数据；悬停可预览首条消息摘要、步数与完整项目路径。
   - **防抖自动刷新**：仅监听 `conversation_summaries.db` 与 `conversation_summaries.db-wal`（排除 `-shm` 防止多窗口刷新风暴），1200ms 防抖 + 可见性门控 + SQLite 缓存保护，杜绝列表闪动。
 - **编辑区右上角按钮**：一键聚焦或打开 Antigravity 终端标签页。
 - **自动中英文适配**：默认英文界面，VS Code 为中文界面时自动显示简体中文。
@@ -51,7 +51,7 @@
 前往 [Releases](https://github.com/Chyi1649/vscode-agy-sidebar/releases) 下载 `agy-title-1.2.0.vsix`，在终端执行：
 
 ```bash
-code --install-extension ./agy-title-1.2.0.vsix --force
+code --install-extension ./agy-title-1.2.1.vsix --force
 ```
 
 随后在 VS Code 中按 `Ctrl+Shift+P`（macOS 为 `Cmd+Shift+P`）执行 **`Developer: Reload Window`**。

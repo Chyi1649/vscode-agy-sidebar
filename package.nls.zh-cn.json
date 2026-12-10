@@ -34,5 +34,6 @@
   "cmd.hideConversation": "隐藏对话",
   "cmd.unhideConversation": "取消隐藏",
   "cmd.copyConversationId": "复制对话 ID",
-  "cmd.copyResumeCommand": "复制恢复命令 (agy --resume)"
+  "cmd.copyResumeCommand": "复制恢复命令 (agy --resume)",
+  "cmd.deleteConversation": "删除对话..."
 }

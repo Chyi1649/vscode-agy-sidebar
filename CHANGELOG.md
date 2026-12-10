@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.2.1
+
+### Added
+- **Delete Conversation**: Right-click any conversation → **Delete Conversation...** with a modal confirmation dialog (showing project, size, modified time, and ID). Closes any open terminal for that conversation, invokes the official `agy conversations clean --yes <id>`, removes leftover local sidebar metadata, and refreshes the tree.
+
+### Fixed
+- **Terminal Color Preservation**: Defensively clears inherited `NO_COLOR` / `TERM=dumb` when launching AGY terminals so the TUI always renders in full color even if VS Code was started from a headless shell.
+
 ## v1.2.0
 
 ### Added

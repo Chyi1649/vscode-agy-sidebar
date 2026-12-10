@@ -6,7 +6,11 @@ const os = require("node:os");
 const path = require("node:path");
 const { describe, it } = require("node:test");
 
-const { parseConversationsOutput, parseSizeBytes } = require("../lib/agyCli");
+const {
+  parseConversationsOutput,
+  parseSizeBytes,
+  deleteConversation,
+} = require("../lib/agyCli");
 const {
   normalizeWorkspacePath,
   parseFirstWorkspaceUri,
@@ -18,6 +22,7 @@ const {
   loadMeta,
   saveMeta,
   updateConversationMeta,
+  removeConversationMeta,
   getConversationMeta,
   updateProjectMeta,
   getProjectMeta,
@@ -381,6 +386,11 @@ describe("proxy env inheritance (proxy machine vs transparent gateway machine)",
       return origLoad.apply(this, arguments);
     };
 
+    const origNoColor = process.env.NO_COLOR;
+    const origTerm = process.env.TERM;
+    delete process.env.NO_COLOR;
+    delete process.env.TERM;
+
     try {
       const {
         ConversationTerminalManager,
@@ -394,6 +404,17 @@ describe("proxy env inheritance (proxy machine vs transparent gateway machine)",
       mockProfiles = {};
       mgr.openNewConversation("agy.exe");
       assert.deepEqual(createdTerminals[0].creationOptions.env, {});
+
+      // Dirty headless env (NO_COLOR / TERM=dumb) is defensively stripped
+      process.env.NO_COLOR = "1";
+      process.env.TERM = "dumb";
+      mgr.openNewConversation("agy.exe");
+      assert.deepEqual(createdTerminals[1].creationOptions.env, {
+        NO_COLOR: null,
+        TERM: null,
+      });
+      delete process.env.NO_COLOR;
+      delete process.env.TERM;
 
       mockProfiles = {
         "Antigravity (agy)": {
@@ -409,7 +430,7 @@ describe("proxy env inheritance (proxy machine vs transparent gateway machine)",
         { id: "11110000-0000-4000-8000-000000000001", title: "测试" },
         "agy.exe"
       );
-      assert.deepEqual(createdTerminals[1].creationOptions.env, {
+      assert.deepEqual(createdTerminals[2].creationOptions.env, {
         HTTP_PROXY: "http://127.0.0.1:7890",
         HTTPS_PROXY: "http://127.0.0.1:7890",
         NO_PROXY: "localhost,127.0.0.1",
@@ -417,6 +438,10 @@ describe("proxy env inheritance (proxy machine vs transparent gateway machine)",
 
       mgr.dispose();
     } finally {
+      if (origNoColor === undefined) delete process.env.NO_COLOR;
+      else process.env.NO_COLOR = origNoColor;
+      if (origTerm === undefined) delete process.env.TERM;
+      else process.env.TERM = origTerm;
       Module._load = origLoad;
       delete require.cache[tmPath];
     }
@@ -605,6 +630,34 @@ describe("v1.1.0 project controls, size sorting, and active terminal state", () 
     } finally {
       Module._load = origLoad;
       delete require.cache[tmPath];
+    }
+  });
+});
+
+describe("v1.2.1 delete safety and metadata cleanup", () => {
+  it("rejects invalid conversation IDs before invoking agy CLI", async () => {
+    await assert.rejects(
+      () => deleteConversation("--older-than=1d"),
+      /Invalid conversation ID/
+    );
+    await assert.rejects(() => deleteConversation(""), /Invalid conversation ID/);
+  });
+
+  it("removes deleted conversation metadata cleanly without affecting other entries", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "agy-del-meta-"));
+    const metaFile = path.join(tmpDir, "agy-sidebar-meta.json");
+    try {
+      const id1 = "11110000-0000-4000-8000-000000000001";
+      const id2 = "22220000-0000-4000-8000-000000000002";
+      updateConversationMeta(id1, { alias: "Keep me", starred: true }, metaFile);
+      updateConversationMeta(id2, { alias: "Delete me", pinned: true }, metaFile);
+
+      removeConversationMeta(id2, metaFile);
+      const reloaded = loadMeta(metaFile);
+      assert.equal(reloaded.conversations[id2], undefined);
+      assert.equal(reloaded.conversations[id1].alias, "Keep me");
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
 });

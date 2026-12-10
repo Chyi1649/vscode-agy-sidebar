@@ -2,7 +2,7 @@
   "name": "agy-title",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "publisher": "chyi1649",
   "license": "MIT",
   "repository": {
@@ -220,6 +220,12 @@
         "command": "agyTitle.copyResumeCommand",
         "title": "%cmd.copyResumeCommand%",
         "category": "Antigravity"
+      },
+      {
+        "command": "agyTitle.deleteConversation",
+        "title": "%cmd.deleteConversation%",
+        "category": "Antigravity",
+        "icon": "$(trash)"
       }
     ],
     "menus": {
@@ -387,6 +393,11 @@
           "command": "agyTitle.copyResumeCommand",
           "when": "view == agySidebar.conversations && viewItem =~ /^agyConv_/",
           "group": "3_copy@2"
+        },
+        {
+          "command": "agyTitle.deleteConversation",
+          "when": "view == agySidebar.conversations && viewItem =~ /^agyConv_/",
+          "group": "4_danger@1"
         }
       ]
     }
