@@ -292,11 +292,12 @@ describe("flicker protection and cache retention", () => {
 
     try {
       const id = "99990000-0000-4000-8000-000000000009";
+      const demoWorkspace = path.join(tmpDir, "demo-web");
       fs.writeFileSync(
         historyFile,
         JSON.stringify({
           display: "/resume",
-          workspace: "D:\\projects\\demo-web",
+          workspace: demoWorkspace,
           conversationId: id,
         }) + "\n",
         "utf8"
@@ -306,9 +307,9 @@ describe("flicker protection and cache retention", () => {
         [
           id,
           {
-            workspacePath: "D:\\projects\\demo-web",
+            workspacePath: demoWorkspace,
             workspaceName: "demo-web",
-            workspaceKey: getWorkspaceKey("D:\\projects\\demo-web"),
+            workspaceKey: getWorkspaceKey(demoWorkspace),
             preview: "",
             stepCount: 0,
             isSubagent: false,
