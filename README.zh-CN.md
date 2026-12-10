@@ -2,11 +2,11 @@
 
 # vscode-agy-sidebar
 
-[![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6.svg)](#运行环境)
+[![Platform: Windows | macOS | Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#运行环境)
 [![Dependencies: Zero](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#安全与隐私承诺)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-一款专为 **Windows 10/11** 打造的轻量级、**0 外部依赖、100% 纯本地** VS Code 扩展，将官方 **Antigravity (`agy`) CLI** 改造成类似 Codex 桌面端的左侧常驻对话侧边栏 + 编辑区独立终端工作流，告别手敲 `/resume`。
+一款支持 **Windows / macOS / Linux** 的轻量级、**0 外部依赖、100% 纯本地** VS Code 扩展，将官方 **Antigravity (`agy`) CLI** 改造成类似 Codex 桌面端的左侧常驻对话侧边栏 + 编辑区独立终端工作流，告别手敲 `/resume`。
 
 > **免责声明**：本项目为非官方社区开源工具，与 Google 或 Google Antigravity 官方无任何隶属或背书关系。
 
@@ -38,33 +38,37 @@
 
 ## 运行环境
 
-- **操作系统**：**仅支持 Windows 10 / 11**
+- **操作系统**：**Windows 10/11、macOS、Linux**（Windows 已实机验收；macOS 与 Linux 已通过 GitHub Actions 三端矩阵 CI 测试）
 - **VS Code**：`>= 1.94.0`（推荐 `1.100+`，内置 `node:sqlite`）
-- **Antigravity CLI**：已安装官方 `agy.exe`（位于 `PATH`、默认路径 `%LOCALAPPDATA%\agy\bin\agy.exe`，或在设置中指定 `agyTitle.agyPath`）
+- **Antigravity CLI**：已安装官方 `agy`（位于 `PATH`、默认路径 `%LOCALAPPDATA%\agy\bin\agy.exe` / `~/.local/bin/agy` / `/opt/homebrew/bin/agy` / `/usr/local/bin/agy`，或在设置中指定 `agyTitle.agyPath`）
 
 ---
 
 ## 安装方式
 
-### 方式一：纯 PowerShell 打包 `.vsix` 安装（推荐，无需 npm / vsce）
+### 方式一：从 GitHub Releases 下载通用 `.vsix` 安装（推荐，三端通用）
 
-```powershell
-# 1. 一键生成 .vsix 安装包
-.\scripts\build-vsix.ps1
+前往 [Releases](https://github.com/Chyi1649/vscode-agy-sidebar/releases) 下载 `agy-title-1.2.0.vsix`，在终端执行：
 
-# 2. 安装到 VS Code
-code --install-extension .\agy-title-1.0.0.vsix --force
+```bash
+code --install-extension ./agy-title-1.2.0.vsix --force
 ```
 
-随后在 VS Code 中按 `Ctrl+Shift+P` 执行 **`Developer: Reload Window`**。
+随后在 VS Code 中按 `Ctrl+Shift+P`（macOS 为 `Cmd+Shift+P`）执行 **`Developer: Reload Window`**。
 
-### 方式二：直接离线复制目录
+### 方式二：在 Windows 本地纯 PowerShell 打包 `.vsix`（无需 npm / vsce）
+
+```powershell
+.\scripts\build-vsix.ps1
+code --install-extension .\agy-title-1.2.0.vsix --force
+```
+
+### 方式三：直接离线复制目录
 
 将本仓库目录直接复制到：
 
-```text
-%USERPROFILE%\.vscode\extensions\chyi1649.agy-title-1.0.0
-```
+- Windows：`%USERPROFILE%\.vscode\extensions\chyi1649.agy-title-1.2.0`
+- macOS / Linux：`~/.vscode/extensions/chyi1649.agy-title-1.2.0`
 
 重载 VS Code 即可。
 
@@ -103,7 +107,7 @@ code --install-extension .\agy-title-1.0.0.vsix --force
 ### 3. 本机代理与独立透明网关兼容
 
 - **已配置独立透明网关 / 直连网络的机器**：无需配置任何代理，扩展默认传入空环境变量 `{}`。
-- **使用本机代理客户端（如 Clash）的机器**：在 `settings.json` 的 `terminal.integrated.profiles.windows["Antigravity (agy)"].env` 中配置 `HTTP_PROXY`、`HTTPS_PROXY`、`NO_PROXY`，侧边栏新建或恢复对话时会自动继承。
+- **使用本机代理客户端（如 Clash）的机器**：在 `settings.json` 的 `terminal.integrated.profiles.windows`（macOS 为 `profiles.osx`，Linux 为 `profiles.linux`）的 `["Antigravity (agy)"].env` 中配置 `HTTP_PROXY`、`HTTPS_PROXY`、`NO_PROXY`，侧边栏新建或恢复对话时会自动继承。
 
 ---
 

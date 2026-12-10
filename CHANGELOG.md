@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.2.0
+
+### Added
+- **Cross-Platform Support (Windows / macOS / Linux)**: Removed Windows-only restriction so the single universal `.vsix` runs across Windows, macOS, and Linux.
+- **macOS & Linux CLI & Proxy Support**: Auto-detects `agy` in `~/.local/bin/agy`, `/opt/homebrew/bin/agy`, and `/usr/local/bin/agy`; reads proxy env vars from `profiles.osx` / `profiles.linux` as well as `profiles.windows`; uses `ps` for terminal process lookup on POSIX.
+- **3-OS GitHub Actions CI**: Matrix testing on `windows-latest`, `macos-latest`, and `ubuntu-latest`.
+
 ## v1.1.0
 
 ### Added

@@ -1,10 +1,10 @@
 {
   "displayName": "Antigravity 标题栏按钮与侧边栏",
-  "description": "Windows 专用零依赖 VS Code 扩展：编辑区 Antigravity (agy) 终端按钮与按项目分组的常驻对话侧边栏。",
+  "description": "零依赖、纯本地 VS Code 扩展（支持 Windows / macOS / Linux）：编辑区 Antigravity (agy) 终端按钮与按项目分组的常驻对话侧边栏。",
   "viewContainer.title": "Antigravity",
   "view.conversations.name": "Conversations",
   "config.title": "Antigravity (AGY)",
-  "config.agyPath.description": "可选：手动指定 agy.exe 绝对路径。留空则自动从 PATH 或 %LOCALAPPDATA%\\agy\\bin\\agy.exe 探测。",
+  "config.agyPath.description": "可选：手动指定 agy 可执行文件绝对路径（Windows 为 agy.exe，macOS/Linux 为 agy）。留空则自动从 PATH 或默认安装路径探测。",
   "cmd.open": "Open Antigravity",
   "cmd.newConversation": "新建对话",
   "cmd.newConversationInProject": "在此项目新建对话",

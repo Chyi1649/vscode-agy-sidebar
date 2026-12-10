@@ -65,16 +65,28 @@ describe("parseConversationsOutput", () => {
 });
 
 describe("localMetaReader workspace URI decoding", () => {
-  it("decodes file:/// URIs with spaces and Chinese characters", () => {
-    const withSpaces = parseFirstWorkspaceUri('["file:///D:/projects/demo%20app"]');
-    assert.equal(withSpaces, path.normalize("D:\\projects\\demo app"));
-    assert.equal(getWorkspaceName(withSpaces), "demo app");
+  it("decodes file:/// URIs with spaces and Chinese characters on current platform", () => {
+    if (process.platform === "win32") {
+      const withSpaces = parseFirstWorkspaceUri('["file:///D:/projects/demo%20app"]');
+      assert.equal(withSpaces, path.normalize("D:\\projects\\demo app"));
+      assert.equal(getWorkspaceName(withSpaces), "demo app");
 
-    const withChinese = normalizeWorkspacePath(
-      "file:///D:/%E9%A1%B9%E7%9B%AE%E7%9B%AE%E5%BD%95/"
-    );
-    assert.equal(withChinese, path.normalize("D:\\项目目录"));
-    assert.equal(getWorkspaceName(withChinese), "项目目录");
+      const withChinese = normalizeWorkspacePath(
+        "file:///D:/%E9%A1%B9%E7%9B%AE%E7%9B%AE%E5%BD%95/"
+      );
+      assert.equal(withChinese, path.normalize("D:\\项目目录"));
+      assert.equal(getWorkspaceName(withChinese), "项目目录");
+    } else {
+      const withSpaces = parseFirstWorkspaceUri('["file:///Users/demo/demo%20app"]');
+      assert.equal(withSpaces, "/Users/demo/demo app");
+      assert.equal(getWorkspaceName(withSpaces), "demo app");
+
+      const withChinese = normalizeWorkspacePath(
+        "file:///Users/demo/%E9%A1%B9%E7%9B%AE%E7%9B%AE%E5%BD%95/"
+      );
+      assert.equal(withChinese, "/Users/demo/项目目录");
+      assert.equal(getWorkspaceName(withChinese), "项目目录");
+    }
 
     assert.equal(parseFirstWorkspaceUri(""), "");
     assert.equal(parseFirstWorkspaceUri("[]"), "");
@@ -369,7 +381,13 @@ describe("proxy env inheritance (proxy machine vs transparent gateway machine)",
     };
 
     try {
-      const { ConversationTerminalManager } = require("../lib/terminalManager");
+      const {
+        ConversationTerminalManager,
+        getProfileSettingKey,
+      } = require("../lib/terminalManager");
+      assert.equal(getProfileSettingKey("win32"), "profiles.windows");
+      assert.equal(getProfileSettingKey("darwin"), "profiles.osx");
+      assert.equal(getProfileSettingKey("linux"), "profiles.linux");
       const mgr = new ConversationTerminalManager();
 
       mockProfiles = {};
@@ -565,7 +583,13 @@ describe("v1.1.0 project controls, size sorting, and active terminal state", () 
     };
 
     try {
-      const { ConversationTerminalManager } = require("../lib/terminalManager");
+      const {
+        ConversationTerminalManager,
+        getProfileSettingKey,
+      } = require("../lib/terminalManager");
+      assert.equal(getProfileSettingKey("win32"), "profiles.windows");
+      assert.equal(getProfileSettingKey("darwin"), "profiles.osx");
+      assert.equal(getProfileSettingKey("linux"), "profiles.linux");
       const mgr = new ConversationTerminalManager();
       const state = mgr.getTerminalState();
       assert.equal(state.activeConversationId, "22220000-0000-4000-8000-000000000002");

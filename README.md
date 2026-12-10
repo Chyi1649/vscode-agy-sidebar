@@ -2,11 +2,11 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-[![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6.svg)](#requirements)
+[![Platform: Windows | macOS | Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#requirements)
 [![Dependencies: Zero](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#security--privacy)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A lightweight, **zero-dependency, 100% local** VS Code extension for **Windows 10/11** that turns the official **Antigravity (`agy`) CLI** into a Codex-desktop-like persistent conversation sidebar and editor-area terminal workflow — no more typing `/resume` by hand.
+A lightweight, **zero-dependency, 100% local** VS Code extension for **Windows, macOS, and Linux** that turns the official **Antigravity (`agy`) CLI** into a Codex-desktop-like persistent conversation sidebar and editor-area terminal workflow — no more typing `/resume` by hand.
 
 > **Disclaimer**: This is an unofficial community extension and is not affiliated with, endorsed by, or maintained by Google or Google Antigravity.
 
@@ -38,33 +38,37 @@ A lightweight, **zero-dependency, 100% local** VS Code extension for **Windows 1
 
 ## Requirements
 
-- **OS**: **Windows 10 / 11 only**
+- **OS**: **Windows 10/11, macOS, and Linux** (Windows is locally verified; macOS & Linux are verified via GitHub Actions CI)
 - **VS Code**: `>= 1.94.0` (recommended `1.100+` for built-in `node:sqlite`)
-- **Antigravity CLI**: Official `agy.exe` installed on `PATH`, at `%LOCALAPPDATA%\agy\bin\agy.exe`, or configured via `agyTitle.agyPath`
+- **Antigravity CLI**: Official `agy` executable on `PATH`, in standard install locations (`%LOCALAPPDATA%\agy\bin\agy.exe`, `~/.local/bin/agy`, `/opt/homebrew/bin/agy`, `/usr/local/bin/agy`), or configured via `agyTitle.agyPath`
 
 ---
 
 ## Installation
 
-### Option 1: Build & Install `.vsix` (Recommended — no `npm` or `vsce` needed)
+### Option 1: Install Pre-Built `.vsix` from GitHub Releases (Recommended — Universal for Win / macOS / Linux)
 
-```powershell
-# 1. Package .vsix using pure PowerShell
-.\scripts\build-vsix.ps1
+Download the latest `agy-title-x.x.x.vsix` from [Releases](https://github.com/Chyi1649/vscode-agy-sidebar/releases) and run:
 
-# 2. Install into VS Code
-code --install-extension .\agy-title-1.0.0.vsix --force
+```bash
+code --install-extension ./agy-title-1.2.0.vsix --force
 ```
 
-Then press `Ctrl+Shift+P` in VS Code and run **`Developer: Reload Window`**.
+Then press `Ctrl+Shift+P` (or `Cmd+Shift+P` on macOS) in VS Code and run **`Developer: Reload Window`**.
 
-### Option 2: Direct Offline Copy
+### Option 2: Build `.vsix` Locally on Windows (no `npm` or `vsce` needed)
+
+```powershell
+.\scripts\build-vsix.ps1
+code --install-extension .\agy-title-1.2.0.vsix --force
+```
+
+### Option 3: Direct Offline Copy
 
 Copy this repository folder directly to:
 
-```text
-%USERPROFILE%\.vscode\extensions\chyi1649.agy-title-1.0.0
-```
+- Windows: `%USERPROFILE%\.vscode\extensions\chyi1649.agy-title-1.2.0`
+- macOS / Linux: `~/.vscode/extensions/chyi1649.agy-title-1.2.0`
 
 Reload VS Code.
 
@@ -103,7 +107,7 @@ Add to your VS Code `keybindings.json`:
 ### 3. Local Proxy vs. Transparent Gateway
 
 - **Transparent gateway / direct network**: No proxy configuration required — the extension launches `agy.exe` with an empty proxy override (`{}`).
-- **Local proxy client (e.g., Clash)**: If you configure `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY` under `terminal.integrated.profiles.windows["Antigravity (agy)"].env` in `settings.json`, the sidebar automatically inherits them when opening or resuming conversations.
+- **Local proxy client (e.g., Clash)**: If you configure `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY` under `terminal.integrated.profiles.windows` (or `profiles.osx` / `profiles.linux`) `["Antigravity (agy)"].env` in `settings.json`, the sidebar automatically inherits them when opening or resuming conversations.
 
 ---
 

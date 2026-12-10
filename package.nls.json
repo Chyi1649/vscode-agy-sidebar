@@ -1,10 +1,10 @@
 {
   "displayName": "Antigravity Title Button & Sidebar",
-  "description": "Windows-only zero-dependency VS Code extension: editor-tab Antigravity (agy) CLI button and persistent project-grouped conversation sidebar.",
+  "description": "Zero-dependency, 100% local VS Code extension (Windows / macOS / Linux): editor-tab Antigravity (agy) CLI button and persistent project-grouped conversation sidebar.",
   "viewContainer.title": "Antigravity",
   "view.conversations.name": "Conversations",
   "config.title": "Antigravity (AGY)",
-  "config.agyPath.description": "Optional absolute path to agy.exe. Leave empty to auto-detect from PATH or %LOCALAPPDATA%\\agy\\bin\\agy.exe.",
+  "config.agyPath.description": "Optional absolute path to the agy executable (agy.exe on Windows, agy on macOS/Linux). Leave empty to auto-detect from PATH or default install locations.",
   "cmd.open": "Open Antigravity",
   "cmd.newConversation": "New Conversation",
   "cmd.newConversationInProject": "New Conversation in Project",
